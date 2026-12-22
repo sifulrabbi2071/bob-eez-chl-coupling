@@ -96,13 +96,14 @@ def water_column(path, polygon):
     ild = depth_where(t, t0 - 0.2, z, bottom, False)
     level = np.abs(z - 30).argmin()
     print(f"stratification uses the level at {z[level]:.1f} m")
-    fields = {"mld": mld, "blt": np.clip(ild - mld, 0, None), "strat": rho[:, level] - rho0}
+    colder = (t <= (t0 - 0.2)[:, None]).any(1)               # is the isothermal-layer threshold reached?
+    blt = np.clip(ild - mld, 0, None)
+    fields = {"mld": mld, "blt": blt, "blt_reached": np.where(colder, blt, np.nan), "strat": rho[:, level] - rho0}
     deep = np.where(bottom >= 30, 1.0, np.nan)
     base = {"lat": ds.latitude.values, "mask": eez_mask(ds.longitude.values, ds.latitude.values, polygon)}
     out = {k: dict(base, v=np.where(np.isfinite(t0), v, np.nan) * deep) for k, v in fields.items()}
     when = pd.to_datetime(ds.time.values)
     winter = np.isin(when.month, [12, 1, 2]) & (when.year >= FIRST) & (when.year <= LAST)
-    colder = (t <= (t0 - 0.2)[:, None]).any(1)               # is the isothermal-layer threshold reached?
     for zone, (a, b) in ZONES.items():
         cells = base["mask"] & ((base["lat"] >= a) & (base["lat"] < b))[:, None] & np.isfinite(t0[0])
         print(f"{zone:9s} median depth {np.median(bottom[cells]):4.0f} m, "
@@ -211,7 +212,7 @@ def partial(d, y, x, control):
 def winter_structure(df, n_boot=2000, seed=5):
     """Winter Chl-a against the water column, resampling whole winters (Fig. 3a, b)."""
     d, rows = df[df.year <= LAST], []
-    names = ("SST", "SSS", "mld", "blt", "strat")
+    names = ("SST", "SSS", "mld", "blt", "blt_reached", "strat")
     for chl in ("OCCCI", "GlobColour"):
         for z in ("middle", "offshore"):
             q = pd.DataFrame({"winter": d.winter, "month": d.month, "C": anomaly(d, f"{chl}_{z}"),
@@ -222,6 +223,7 @@ def winter_structure(df, n_boot=2000, seed=5):
             boots = [pd.concat([part[w] for w in rng.choice(ids, len(ids))]) for _ in range(n_boot)]
             tests = {k: (lambda h, k=k: np.corrcoef(h.C, h[k])[0, 1]) for k in names}
             tests["SST | strat"] = lambda h: partial(h, "C", "SST", ["strat"])
+            tests["SST with strat"] = lambda h: np.corrcoef(h.SST, h.strat)[0, 1]      # without Chl-a
             for k, f in tests.items():
                 v = np.array([f(h) for h in boots])
                 rows.append({"chl": chl, "zone": z, "variable": k, "n": len(q), "r": f(q),
@@ -403,10 +405,13 @@ def main():
             ("3.1 agreement at 21.25 N", .53, ag[21.25])]
     for z, var, r, lo, hi in (("middle", "strat", .44, .22, .61), ("offshore", "strat", .40, .10, .62), ("middle", "mld", -.20, -.35, -.03),
                               ("offshore", "mld", -.28, -.46, -.02), ("middle", "SST | strat", -.21, -.44, -.01), ("offshore", "SST | strat", -.22, -.44, -.02),
-                              ("middle", "blt", -.38, -.65, .18), ("offshore", "blt", -.17, -.44, .23)):
+                              ("middle", "blt", -.38, -.65, .18), ("offshore", "blt", -.17, -.44, .23), ("middle", "blt_reached", -.35, -.63, .19),
+                              ("middle", "SST with strat", -.48, -.72, -.12), ("offshore", "SST with strat", -.49, -.67, -.20)):
         for col, v in (("r", r), ("lo", lo), ("hi", hi)):
-            res.append((f"3.4 {z}, winter Chl-a and {var}, {col}", v, w.loc[("OCCCI", z, var), col]))
-    res += [("3.4 temperature-salinity r, middle", .50, w.loc[("OCCCI", "middle", "SST"), "r_SST_SSS"]),
+            res.append((f"3.4 {z}, winter{'' if 'with' in var else ' Chl-a and'} {var}, {col}", v, w.loc[("OCCCI", z, var), col]))
+    res += [("3.4 middle, winter Chl-a and SST, r", -.38, w.loc[("OCCCI", "middle", "SST"), "r"]),
+            ("3.4 offshore, winter Chl-a and SST, r", -.38, w.loc[("OCCCI", "offshore", "SST"), "r"]),
+            ("3.4 temperature-salinity r, middle", .50, w.loc[("OCCCI", "middle", "SST"), "r_SST_SSS"]),
             ("3.4 temperature-salinity r, offshore", .62, w.loc[("OCCCI", "offshore", "SST"), "r_SST_SSS"]),
             ("3.5 carry-over r, OC-CCI", -.53, pear(cm)[0]), ("3.5 carry-over p, OC-CCI", .010, pear(cm)[1]),
             ("3.5 carry-over r, GlobColour", -.54, pear(cg)[0]), ("3.5 carry-over p, GlobColour", .010, pear(cg)[1]),

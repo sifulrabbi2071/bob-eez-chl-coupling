@@ -2,7 +2,7 @@
 
 Analysis code and results for the manuscript "Monsoon salinity and winter temperature signals in satellite chlorophyll-a across the Exclusive Economic Zone of Bangladesh, 1998–2020".
 
-**Version 2.0.0 is a new analysis.** It uses another main chlorophyll-a product, another period and other methods than version 1.2.0, which belongs to an earlier manuscript. The two versions should not be mixed.
+**Version 2 is a new analysis.** It uses another main chlorophyll-a product, another period and other methods than version 1.2.0, which belongs to an earlier manuscript. The two versions should not be mixed.
 
 | File | Purpose |
 | --- | --- |

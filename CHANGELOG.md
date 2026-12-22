@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+- `bob_analysis.py` also gives the winter correlation of temperature with stratification, and the correlation of chlorophyll-a with barrier-layer thickness without the values for which the isothermal-layer depth was not reached (Section 3.4). All earlier results are unchanged.
+
 ## 2.0.0 — new analysis
 
 - New study period (1998–2020), OC-CCI as the main chlorophyll-a product, and three latitude zones in place of one EEZ mean.
