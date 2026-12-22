@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0 — new analysis
+
+- New study period (1998–2020), OC-CCI as the main chlorophyll-a product, and three latitude zones in place of one EEZ mean.
+- Partial correlations by season with a bootstrap over whole years, latitude bands, winter water-column structure and several sensitivity tests.
+- Checks against in situ measurements from 2016 and against satellite salinity (SMOS and SMAP).
+- The programs compare their results with the numbers in the manuscript.
+- All files of version 1.2.0 were removed. They remain available in the release v1.2.0.
+
+The entries below describe the earlier analysis.
+
 ## Unreleased
 
 ### Changed

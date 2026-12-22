@@ -1,22 +1,22 @@
 cff-version: 1.2.0
-message: "If you use this software or data, please cite it as below."
-title: "Seasonally shifting thermal-haline control of surface chlorophyll-a in the Bangladesh EEZ: analysis code and derived data"
+message: "If you use this code or these results, please cite them as below."
+type: software
+title: "Monsoon salinity and winter temperature signals in satellite chlorophyll-a across the Exclusive Economic Zone of Bangladesh, 1998–2020: analysis code and results"
 authors:
   - family-names: "Rabbi"
     given-names: "Md Siful Islam"
     affiliation: "Noakhali Science and Technology University"
-    email: "sifulrabbi2871@gmail.com"
     orcid: "https://orcid.org/0009-0008-3516-4626"
-version: 1.2.0
-date-released: "2026-09-26"
+version: 2.0.0
+date-released: "2026-12-23"
 license: MIT
-doi: "10.5281/zenodo.22976833"
 repository-code: "https://github.com/sifulrabbi2071/bob-eez-chl-coupling"
 keywords:
   - Bay of Bengal
   - Bangladesh EEZ
-  - sea surface temperature
-  - sea surface salinity
   - chlorophyll-a
-  - physical-biological coupling
-  - remote sensing
+  - sea surface salinity
+  - sea surface temperature
+  - river plume
+  - stratification
+  - ocean color
